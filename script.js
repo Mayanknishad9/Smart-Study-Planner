@@ -1,4 +1,14 @@
 // Study Planner Application
+
+// Deadlines are local calendar days; toISOString() and new Date('YYYY-MM-DD') both work in UTC.
+function toDateStr(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function parseDate(s) {
+    return new Date(`${s}T00:00:00`);
+}
+
 class StudyPlanner {
     constructor() {
         this.tasks = JSON.parse(localStorage.getItem('studyPlannerTasks')) || [];
@@ -119,7 +129,7 @@ class StudyPlanner {
                 return priorityOrder[b.priority] - priorityOrder[a.priority];
             }
             
-            return new Date(a.deadline) - new Date(b.deadline);
+            return a.deadline.localeCompare(b.deadline);
         });
 
         taskList.innerHTML = '';
@@ -138,8 +148,8 @@ class StudyPlanner {
             
             taskItem.innerHTML = `
                 <div class="task-info">
-                    <h3>${task.title}</h3>
-                    <p>${task.description}</p>
+                    <h3></h3>
+                    <p></p>
                     <div class="task-meta">
                         <span class="category">${this.formatCategory(task.category)}</span>
                         <span class="priority">${task.priority} priority</span>
@@ -156,6 +166,9 @@ class StudyPlanner {
                     </button>
                 </div>
             `;
+            // textContent, so user text is never parsed as HTML
+            taskItem.querySelector('h3').textContent = task.title;
+            taskItem.querySelector('p').textContent = task.description;
             
             taskList.appendChild(taskItem);
         });
@@ -213,7 +226,7 @@ class StudyPlanner {
         // Update week display
         const weekStart = weekDates[0];
         const weekEnd = weekDates[6];
-        currentWeekDisplay.textContent = `${this.formatDate(weekStart.toISOString().split('T')[0])} - ${this.formatDate(weekEnd.toISOString().split('T')[0])}`;
+        currentWeekDisplay.textContent = `${this.formatDate(toDateStr(weekStart))} - ${this.formatDate(toDateStr(weekEnd))}`;
         
         calendar.innerHTML = '';
         
@@ -232,8 +245,8 @@ class StudyPlanner {
             dayElement.className = 'calendar-day';
             
             // Check if this is today
-            const todayStr = today.toISOString().split('T')[0];
-            const dateStr = date.toISOString().split('T')[0];
+            const todayStr = toDateStr(today);
+            const dateStr = toDateStr(date);
             if (dateStr === todayStr) {
                 dayElement.classList.add('today');
             }
@@ -269,10 +282,10 @@ class StudyPlanner {
 
     setupReminders() {
         // Check for tasks due today or tomorrow
-        const today = new Date().toISOString().split('T')[0];
+        const today = toDateStr(new Date());
         const tomorrow = new Date();
         tomorrow.setDate(tomorrow.getDate() + 1);
-        const tomorrowStr = tomorrow.toISOString().split('T')[0];
+        const tomorrowStr = toDateStr(tomorrow);
         
         const dueToday = this.tasks.filter(task => 
             task.deadline === today && !task.completed
@@ -300,7 +313,7 @@ class StudyPlanner {
             // Only show reminders during reasonable hours (9 AM to 9 PM)
             if (currentHour >= 9 && currentHour <= 21) {
                 const dueToday = this.tasks.filter(task => 
-                    task.deadline === today && !task.completed
+                    task.deadline === toDateStr(now) && !task.completed
                 );
                 
                 if (dueToday.length > 0 && currentHour % 4 === 0) { // Every 4 hours
@@ -322,14 +335,14 @@ class StudyPlanner {
 
     getDaysUntilDeadline(deadline) {
         const today = new Date();
-        const deadlineDate = new Date(deadline);
-        const diffTime = deadlineDate - today;
-        return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        today.setHours(0, 0, 0, 0);
+        const diffTime = parseDate(deadline) - today;
+        return Math.round(diffTime / (1000 * 60 * 60 * 24));
     }
 
     formatDate(dateString) {
         const options = { year: 'numeric', month: 'short', day: 'numeric' };
-        return new Date(dateString).toLocaleDateString(undefined, options);
+        return parseDate(dateString).toLocaleDateString(undefined, options);
     }
 
     formatCategory(category) {

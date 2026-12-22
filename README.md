@@ -21,7 +21,7 @@ A comprehensive digital study planner that helps students organize academic task
 - Easy week navigation
 
 ### 🔔 Smart Reminders
-- Automatic notifications for tasks due today/tomorrow
+- In-page notices for tasks due today or tomorrow, shown only while the page is open
 - Overdue tracking
 
 ### 💾 Offline-First
@@ -54,6 +54,7 @@ Smart-Study-Planner/
 ├── index.html
 ├── styles.css
 ├── script.js
+├── test.js       # node test.js
 └── README.md
 ```
 

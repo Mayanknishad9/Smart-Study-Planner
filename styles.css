@@ -200,6 +200,16 @@ textarea {
     color: var(--gray);
 }
 
+.deadline.overdue {
+    color: var(--danger);
+    font-weight: bold;
+}
+
+.deadline.urgent {
+    color: #9a6700;
+    font-weight: bold;
+}
+
 .task-actions {
     display: flex;
     gap: 10px;
